@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Control & Mindful Arousal Trainer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <img class="logo" src="logo.svg" alt="" aria-hidden="true">
+        <div>
+          <h1>Control & Mindful Trainer</h1>
+          <p class="subtitle">30-day reset • stamina & calm • porn-free visualization</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="progress-wrap" title="30-day progress">
+          <small class="muted">Day</small>
+          <div class="progress">
+            <div id="progBar" class="progress-bar" style="width:0%"></div>
+          </div>
+          <small id="progText" class="muted">0 / 30</small>
+        </div>
+
+        <div class="header-buttons">
+          <input id="importFile" type="file" accept="application/json" style="display:none" />
+          <button class="btn secondary" id="importBtn" title="Import progress JSON">Import</button>
+          <button class="btn" id="exportBtn" title="Export progress JSON">Export</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="grid-two">
+        <!-- Left: Planner & Tabs -->
+        <article class="card">
+          <div class="tabs" id="weekTabs" role="tablist" aria-label="Weeks">
+            <button class="tab active" data-tab="w1" role="tab" aria-selected="true">Week 1 · Reset</button>
+            <button class="tab" data-tab="w2" role="tab">Week 2 · Control</button>
+            <button class="tab" data-tab="w3" role="tab">Week 3 · Stamina</button>
+            <button class="tab" data-tab="w4" role="tab">Week 4 · Integrate</button>
+          </div>
+
+          <div class="tabpanes">
+            <section id="w1" class="pane active" role="tabpanel">
+              <h2>Week 1: Reset & Awareness</h2>
+              <p class="hint">Goal: break old patterns, reduce urgency, learn your signals.</p>
+              <div class="checklist" id="w1list"></div>
+            </section>
+
+            <section id="w2" class="pane" role="tabpanel">
+              <h2>Week 2: Control Training</h2>
+              <p class="hint">Goal: teach your body endurance with stop–start, squeeze & breathing.</p>
+              <div class="checklist" id="w2list"></div>
+            </section>
+
+            <section id="w3" class="pane" role="tabpanel">
+              <h2>Week 3: Building Stamina</h2>
+              <p class="hint">Goal: extend arousal time and vary sensations.</p>
+              <div class="checklist" id="w3list"></div>
+            </section>
+
+            <section id="w4" class="pane" role="tabpanel">
+              <h2>Week 4: Confidence & Integration</h2>
+              <p class="hint">Goal: steady control, partner-ready mindset, and calm arousal.</p>
+              <div class="checklist" id="w4list"></div>
+            </section>
+          </div>
+        </article>
+
+        <!-- Right: Live Tools -->
+        <aside class="card">
+          <h2>Live Tools</h2>
+
+          <div class="meter">
+            <label for="urge">Urge right now <span id="urgeValue" class="pill mini">2</span></label>
+            <input type="range" id="urge" min="0" max="10" value="2" />
+            <p class="hint">Notice intensity rather than react to it.</p>
+          </div>
+
+          <div class="meter">
+            <label>Breathing (4 in / 6 out)</label>
+            <div class="breath-wrap" aria-hidden="true">
+              <div id="breathCircle" class="circle" title="Breath visual"></div>
+            </div>
+            <div class="actions">
+              <button class="btn" id="breathToggle">Start</button>
+              <button class="btn secondary" id="breathReset">Reset</button>
+            </div>
+          </div>
+
+          <div class="meter">
+            <label>Stop–Start Trainer</label>
+            <p class="hint">Cycle: 60s stimulate → 30s pause (×3). Use mindfully.</p>
+            <div class="actions">
+              <button class="btn" id="cycleStart">Start Cycle</button>
+              <button class="btn secondary" id="cycleStop">Stop</button>
+              <div id="cycleStatus" class="pill" aria-live="polite">Idle</div>
+            </div>
+          </div>
+
+          <div class="meter">
+            <label>Pelvic Floor (Kegels)</label>
+            <p class="hint">10 reps per set. 3 sets/day recommended.</p>
+            <div class="actions">
+              <button class="btn" id="kegelStart">10 Rep Set</button>
+              <div id="kegelStatus" class="pill" aria-live="polite">Ready</div>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Visualization & Journal -->
+      <section class="grid-two" style="margin-top:18px">
+        <article class="card">
+          <h2>Visualization Deck (porn-free)</h2>
+          <p class="hint">Gentle, evocative imagery to spark imagination without explicit content.</p>
+
+          <div class="cards" id="vizCards">
+            <!-- Cards will be injected by JS; fallback visible if JS is disabled -->
+            <noscript>
+              <p class="hint">Enable JavaScript to see visualization cards.</p>
+            </noscript>
+          </div>
+        </article>
+
+        <article class="card">
+          <h2>Daily Journal</h2>
+          <p class="hint">Log session date, urge, and notes. Stored securely in your local database.</p>
+
+          <label for="sessionDate">Date</label>
+          <input id="sessionDate" type="date" />
+
+          <label for="notes" style="margin-top:8px;display:block">Notes</label>
+          <textarea id="notes" placeholder="How long did you last? What helped? Any triggers?"></textarea>
+
+          <div class="actions" style="margin-top:8px;justify-content:flex-end">
+            <button class="btn" id="saveNote">Save Entry</button>
+            <button class="btn secondary" id="viewLog">View Log</button>
+            <button class="btn warn" id="clearLog">Clear Log</button>
+          </div>
+
+          <div id="logList" style="margin-top:12px"></div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      Built for mindful arousal, control, and confidence. This is not medical care; consult a clinician for persistent issues or pain.
+    </footer>
+  </div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
