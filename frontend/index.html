@@ -29,7 +29,7 @@
         <div class="header-buttons">
           <input id="importFile" type="file" accept="application/json" style="display:none" />
           <button class="btn secondary" id="importBtn" title="Import progress JSON">Import</button>
-          <button class="btn" id="exportBtn" title="Export progress JSON">Export</button>
+          <button class="btn download" id="exportBtn" title="Download PDF progress report">Download PDF</button>
         </div>
       </div>
     </header>
@@ -121,7 +121,6 @@
           <p class="hint">Gentle, evocative imagery to spark imagination without explicit content.</p>
 
           <div class="cards" id="vizCards">
-            <!-- Cards will be injected by JS; fallback visible if JS is disabled -->
             <noscript>
               <p class="hint">Enable JavaScript to see visualization cards.</p>
             </noscript>
@@ -148,12 +147,7 @@
         </article>
       </section>
     </main>
-
-    <footer class="site-footer">
-      Built for mindful arousal, control, and confidence. This is not medical care; consult a clinician for persistent issues or pain.
-    </footer>
   </div>
-
-  <script src="script.js" defer></script>
+  <script src="script.js"></script>
 </body>
 </html>
