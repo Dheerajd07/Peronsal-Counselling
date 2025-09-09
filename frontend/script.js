@@ -11,12 +11,12 @@ tabBtns.forEach(btn => btn.addEventListener('click', () => {
   btn.classList.add('active');
   const id = btn.dataset.tab;
   $('#' + id).classList.add('active');
-  localStorage.setItem('activeTab', id); // keep this small state in browser
+  localStorage.setItem('activeTab', id);
 }));
 const savedTab = localStorage.getItem('activeTab') || 'w1';
 tabBtns.find(b => b.dataset.tab === savedTab)?.click();
 
-// --- Week checklists (still localStorage for now) ---
+// --- Week checklists ---
 const weekData = {
   w1: [
     ['No porn for 7 days','Commit to a full reset.'],
@@ -73,6 +73,13 @@ function renderChecklist(weekId) {
   });
 }
 ['w1','w2','w3','w4'].forEach(renderChecklist);
+
+// --- Urge slider live value ---
+const urgeSlider = $('#urge');
+const urgeValue = $('#urgeValue');
+urgeSlider.addEventListener('input', () => {
+  urgeValue.textContent = urgeSlider.value;
+});
 
 // --- Breathing circle ---
 const breathCircle = $('#breathCircle');
@@ -164,9 +171,9 @@ prompts.forEach(([t,d]) => {
   vizDeck.appendChild(c);
 });
 
-// --- Journal (using API) ---
+// --- Journal (API) ---
 const dt = $('#sessionDate');
-dt.valueAsNumber = Date.now() - (new Date()).getTimezoneOffset()*60*1000; // today local
+dt.valueAsNumber = Date.now() - (new Date()).getTimezoneOffset()*60*1000;
 const saveBtn = $('#saveNote'), viewLog = $('#viewLog'), clearLog = $('#clearLog');
 
 saveBtn.addEventListener('click', async () => {
@@ -207,22 +214,42 @@ clearLog.addEventListener('click', async () => {
   }
 });
 
-// --- Export progress (mix of local + server) ---
+// --- Export PDF ---
+// --- Export progress --- //
 $('#exportBtn').addEventListener('click', async () => {
-  const data = {
-    activeTab: localStorage.getItem('activeTab') || 'w1',
-    checks: { 
-      w1: JSON.parse(localStorage.getItem('check_w1') || '{}'),
-      w2: JSON.parse(localStorage.getItem('check_w2') || '{}'),
-      w3: JSON.parse(localStorage.getItem('check_w3') || '{}'),
-      w4: JSON.parse(localStorage.getItem('check_w4') || '{}')
-    },
-    journal: await (await fetch('/api/journal')).json(),
-    breathing: await (await fetch('/api/breathing')).json()
-  };
-  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a'); 
-  a.href=url; a.download='control-trainer-progress.json'; a.click(); 
-  URL.revokeObjectURL(url);
+  try {
+    const res = await fetch('/api/export/pdf');
+    if (!res.ok) throw new Error('Request failed');
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'progress.pdf';
+    a.click();
+    URL.revokeObjectURL(url);
+  } catch (err) {
+    alert('❌ Failed to Export PDF');
+    console.error(err);
+  }
+});
+
+// --- Import JSON ---
+$('#importBtn').addEventListener('click', () => $('#importFile').click());
+$('#importFile').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const data = JSON.parse(text);
+    if (data.activeTab) localStorage.setItem('activeTab', data.activeTab);
+    if (data.checks) {
+      Object.entries(data.checks).forEach(([wk, st]) => {
+        localStorage.setItem('check_' + wk, JSON.stringify(st));
+      });
+    }
+    alert('Progress imported! Refreshing...');
+    location.reload();
+  } catch (err) {
+    alert('Import failed: ' + err.message);
+  }
 });
